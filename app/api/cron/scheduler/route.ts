@@ -27,7 +27,7 @@ function withinWindow(now: number, from: number | null, to: number | null): bool
 export async function GET(req: NextRequest) {
   // protect: cron-job.org calls .../scheduler?key=YOUR_CRON_SECRET
   const key = new URL(req.url).searchParams.get('key');
-  if (process.env.CRON_SECRET && key !== process.env.CRON_SECRET) {
+  if (!process.env.CRON_SECRET || key !== process.env.CRON_SECRET) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 

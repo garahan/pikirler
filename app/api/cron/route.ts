@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
   const action = searchParams.get('action');
   const key = searchParams.get('key');
 
-  if (process.env.CRON_SECRET && key !== process.env.CRON_SECRET) {
+  if (!process.env.CRON_SECRET || key !== process.env.CRON_SECRET) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 

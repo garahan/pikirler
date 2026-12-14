@@ -2,9 +2,16 @@ import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
 import { prisma } from '@/lib/db';
 
-const SECRET = process.env.JWT_SECRET || '';
 const COOKIE = 'token';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required');
+  }
+  return secret;
+}
 
 export type PublicUser = {
   id: string;
@@ -37,12 +44,12 @@ export function publicUser(u: {
 }
 
 export function signToken(userId: string): string {
-  return jwt.sign({ uid: userId }, SECRET, { expiresIn: '30d' });
+  return jwt.sign({ uid: userId }, getJwtSecret(), { expiresIn: '30d' });
 }
 
 export function verifyToken(token: string): string | null {
   try {
-    const decoded = jwt.verify(token, SECRET) as { uid: string };
+    const decoded = jwt.verify(token, getJwtSecret()) as { uid: string };
     return decoded.uid;
   } catch {
     return null;

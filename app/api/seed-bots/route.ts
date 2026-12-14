@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 
-const ADMIN_SECRET = process.env.ADMIN_SECRET || '';
-
 export async function GET(req: NextRequest) {
+  const adminSecret = process.env.ADMIN_SECRET;
+  if (!adminSecret) {
+    return NextResponse.json({ error: 'Server misconfigured' }, { status: 500 });
+  }
   const { searchParams } = new URL(req.url);
   const secret = searchParams.get('secret');
 
-  if (secret !== ADMIN_SECRET) {
+  if (secret !== adminSecret) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
